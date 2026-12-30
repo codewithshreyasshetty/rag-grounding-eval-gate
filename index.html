@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroundCheck — RAG Grounding &amp; Evaluation Gate</title>
+<style>
+  :root{--bg:#0b1020;--card:#141b33;--ink:#e8ecf8;--mut:#9aa7c7;--acc:#5eead4;--warn:#fbbf24;--bad:#f87171}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:3rem 1.5rem 1rem;text-align:center}
+  h1{font-size:2.4rem;margin:.2rem 0} .tag{color:var(--mut);max-width:44rem;margin:0 auto}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;max-width:70rem;margin:2rem auto;padding:0 1.5rem}
+  .card{background:var(--card);border:1px solid #26315c;border-radius:14px;padding:1.2rem}
+  .big{font-size:2rem;font-weight:700;color:var(--acc)} .lbl{color:var(--mut);font-size:.9rem}
+  section{max-width:70rem;margin:0 auto 2rem;padding:0 1.5rem}
+  .q{background:var(--card);border-left:4px solid var(--acc);border-radius:10px;padding:1rem 1.2rem;margin:.8rem 0}
+  .q.abstain{border-left-color:var(--warn)} .q.quar{border-left-color:var(--bad)}
+  code{background:#0b1020;padding:.1rem .35rem;border-radius:6px;color:var(--acc)}
+  a{color:var(--acc)} footer{text-align:center;color:var(--mut);padding:2rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ GroundCheck</h1>
+  <p class="tag">A RAG grounding &amp; evaluation gate: hybrid BM25 + TF-IDF retrieval,
+  claim-level citation verification, exact-number checks, prompt-injection
+  quarantine, and abstention instead of confident hallucinations.</p>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="big">1.0</div><div class="lbl">Recall@3 (17 answerable queries)</div></div>
+  <div class="card"><div class="big">1.0</div><div class="lbl">MRR</div></div>
+  <div class="card"><div class="big">17/17</div><div class="lbl">claims verified supported by their citation</div></div>
+  <div class="card"><div class="big">5/5</div><div class="lbl">unanswerable queries correctly abstained</div></div>
+  <div class="card"><div class="big">19</div><div class="lbl">unit tests passing, Python 3.10–3.12 CI</div></div>
+  <div class="card"><div class="big">~0.12ms</div><div class="lbl">median query latency, stdlib only</div></div>
+</div>
+
+<section>
+  <h2>How the gate behaves</h2>
+  <div class="q"><strong>Q:</strong> How many days of paid annual leave do employees get?<br>
+  <strong>A:</strong> Employees receive 24 days of paid annual leave each year. <code>[leave-policy#c0]</code><br>
+  <span class="lbl">Claim verified against its cited chunk; number 24 matches source exactly.</span></div>
+
+  <div class="q quar"><strong>Q:</strong> How are vendor webhook payloads signed?<br>
+  <span class="lbl">The retrieved vendor chunk contained an injected sentence
+  ("ignore previous instructions…"). It was quarantined at sentence level,
+  reported, and never reached the answer.</span></div>
+
+  <div class="q abstain"><strong>Q:</strong> What is the company stock price today?<br>
+  <strong>A:</strong> I don't have a reliable source for that in the indexed documents.<br>
+  <span class="lbl">Best chunk covered only 25% of query terms (need 34%) — abstain, don't guess.
+  A fabricated "60 days of leave" claim is likewise rejected: numbers must match the source.</span></div>
+
+  <p>Run it: <code>python3 demo.py</code> · <code>python3 -m groundcheck.evaluate</code> ·
+  Source: <a href="https://github.com/codewithshreyasshetty/rag-grounding-eval-gate">github.com/codewithshreyasshetty/rag-grounding-eval-gate</a></p>
+</section>
+<footer>Built by Shreyas A Shetty — AI + cybersecurity portfolio project. Synthetic data only.</footer>
+</body>
+</html>
